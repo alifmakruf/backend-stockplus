@@ -3,7 +3,34 @@
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\StockPlusController;
 use App\Http\Controllers\Api\UserController;
+use App\Models\User;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
+
+Route::get('/health', function () {
+    $dbOk = false;
+    $dbError = null;
+    $userCount = 0;
+    try {
+        DB::connection()->getPdo();
+        $dbOk = true;
+        $userCount = User::count();
+    } catch (\Throwable $e) {
+        $dbError = $e->getMessage();
+    }
+
+    return response()->json([
+        'status' => $dbOk ? 'ok' : 'error',
+        'database' => $dbOk ? 'connected' : 'failed',
+        'db_error' => $dbError,
+        'user_count' => $userCount,
+        'db_connection' => config('database.default'),
+        'db_host' => config('database.connections.pgsql.host'),
+        'db_port' => config('database.connections.pgsql.port'),
+        'db_database' => config('database.connections.pgsql.database'),
+        'php_version' => PHP_VERSION,
+    ], $dbOk ? 200 : 500);
+});
 
 Route::post('/login', [AuthController::class, 'login']);
 

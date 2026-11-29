@@ -24,7 +24,13 @@ class AuthController extends Controller
             return response()->json(['message' => 'Isi password atau passkey.'], 422);
         }
 
-        $user = User::where('username', strtolower(trim($data['username'])))->first();
+        try {
+            $user = User::where('username', strtolower(trim($data['username'])))->first();
+        } catch (\Throwable $e) {
+            return response()->json([
+                'message' => 'Gagal koneksi database: ' . $e->getMessage(),
+            ], 500);
+        }
         if (! $user) {
             return response()->json(['message' => 'Username tidak ditemukan.'], 401);
         }
