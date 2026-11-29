@@ -20,5 +20,9 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'OPTIONS') {
     exit;
 }
 
+// Pastikan Laravel/Symfony tidak menganggap '/api' sebagai subfolder base URL
+$_SERVER['SCRIPT_NAME'] = '/index.php';
+$_SERVER['PHP_SELF'] = '/index.php';
+
 // Entrypoint Vercel serverless -> forward ke public/index.php Laravel
 require __DIR__ . '/../public/index.php';
